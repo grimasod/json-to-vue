@@ -6,8 +6,10 @@
   ],
   "main": "./dist/json-to-vue.umd.cjs",
   "module": "./dist/json-to-vue.js",
+  "types": "./dist/types/main.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/types/main.d.ts",
       "import": "./dist/json-to-vue.js",
       "require": "./dist/json-to-vue.umd.cjs"
     }
@@ -22,21 +24,25 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && tsc -p tsconfig.build.json",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "peerDependencies": {
     "vue": "^3.3.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
+    "typescript": "^6.0.3",
     "vite": "^8.4.5",
     "vitest": "^5.1.2",
-    "vue": "^3.5.48"
+    "vue": "^3.5.48",
+    "vue-tsc": "^3.4.4"
   },
   "directories": {
     "lib": "lib"
