@@ -229,4 +229,27 @@ describe('useJsonToVue', () => {
     expect(wrapper.find('main').text()).toBe('Plain string')
     expect(wrapper.find('footer small').text()).toBe('Bye')
   })
+
+  it('scopes registered components per useJsonToVue instance', () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const ScopedWidget = defineComponent({
+      name: 'ScopedWidget',
+      setup: () => () => h('span', { class: 'scoped-widget' }, 'scoped')
+    })
+
+    const first = useJsonToVue()
+    const second = useJsonToVue()
+    first.registerComponents({ ScopedWidget })
+
+    const firstWrapper = mount(defineComponent({
+      setup: () => () => first.generate([{ component: 'ScopedWidget' }])
+    }))
+    const secondWrapper = mount(defineComponent({
+      setup: () => () => second.generate([{ component: 'ScopedWidget' }])
+    }))
+
+    expect(firstWrapper.find('.scoped-widget').exists()).toBe(true)
+    expect(secondWrapper.find('.scoped-widget').exists()).toBe(false)
+    warnSpy.mockRestore()
+  })
 })

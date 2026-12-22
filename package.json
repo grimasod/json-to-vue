@@ -4,17 +4,23 @@
   "files": [
     "dist"
   ],
+  "sideEffects": false,
   "main": "./dist/json-to-vue.umd.cjs",
   "module": "./dist/json-to-vue.js",
   "types": "./dist/types/main.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/types/main.d.ts",
-      "import": "./dist/json-to-vue.js",
-      "require": "./dist/json-to-vue.umd.cjs"
+      "import": {
+        "types": "./dist/types/main.d.ts",
+        "default": "./dist/json-to-vue.js"
+      },
+      "require": {
+        "types": "./dist/types/main.d.cts",
+        "default": "./dist/json-to-vue.umd.cjs"
+      }
     }
   },
-  "version": "1.0.2",
+  "version": "2.0.0",
   "description": "Generate Vue from JSON",
   "author": "David Grimason <davidgrimason@gmail.com>",
   "license": "MIT",
@@ -24,7 +30,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/gen-dcts.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -51,16 +57,18 @@
     "vue": "^3.5.48",
     "vue-tsc": "^3.4.4"
   },
-  "directories": {
-    "lib": "lib"
-  },
   "repository": {
     "type": "git",
     "url": "git+ssh://git@github.com:grimasod/json-to-vue.git"
   },
   "keywords": [
     "vue",
-    "json"
+    "vue3",
+    "json",
+    "render-function",
+    "cms",
+    "typescript",
+    "dynamic-components"
   ],
   "bugs": {
     "url": "https://github.com/grimasod/json-to-vue/issues"
