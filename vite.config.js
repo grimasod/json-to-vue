@@ -1,5 +1,4 @@
 import { fileURLToPath, URL } from 'node:url'
-import { resolve } from 'path'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
@@ -11,8 +10,9 @@ export default defineConfig({
     }
   },
   build: {
+    copyPublicDir: false,
     lib: {
-      entry: resolve(__dirname, 'lib/main.js'),
+      entry: fileURLToPath(new URL('./lib/main.js', import.meta.url)),
       name: 'JsonToVue',
       fileName: 'json-to-vue'
     },
