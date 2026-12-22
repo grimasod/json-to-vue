@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { JsonToVue } from '../lib/jsonToVue'
+import { JsonToVue } from '../lib/JsonToVue.js'
 import { ref } from 'vue'
 
 const demo = ref([
