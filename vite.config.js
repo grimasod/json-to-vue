@@ -9,10 +9,13 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
   },
+  test: {
+    environment: 'happy-dom'
+  },
   build: {
     copyPublicDir: false,
     lib: {
-      entry: fileURLToPath(new URL('./lib/main.js', import.meta.url)),
+      entry: fileURLToPath(new URL('./lib/main.ts', import.meta.url)),
       name: 'JsonToVue',
       fileName: 'json-to-vue'
     },

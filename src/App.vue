@@ -5,10 +5,10 @@
 </template>
 
 <script setup lang="ts">
-import { JsonToVue } from '../lib/JsonToVue.js'
+import { JsonToVue, type JsonContent } from '../lib/main.js'
 import { ref } from 'vue'
 
-const demo = ref([
+const demo = ref<JsonContent>([
   {
     element: 'h1',
     children: ['JSON to Vue']
@@ -37,7 +37,7 @@ const demo = ref([
       {
         element: 'a',
         attributes: {
-          href: 'https://example.com/',
+          href: 'https://github.com/grimasod/json-to-vue-examples',
           target: '_blank'
         },
         children: ['Examples']

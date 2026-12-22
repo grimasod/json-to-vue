@@ -1,21 +1,26 @@
 # JSON to Vue
 
-Generates a Vue template from a data object constructed from JSON. The generated template can contain further templates and components too, nested to any depth.
+[![npm version](https://img.shields.io/npm/v/json-to-vue.svg)](https://www.npmjs.com/package/json-to-vue)
+[![CI](https://github.com/grimasod/json-to-vue/actions/workflows/ci.yml/badge.svg)](https://github.com/grimasod/json-to-vue/actions/workflows/ci.yml)
+[![TypeScript](https://img.shields.io/badge/TypeScript-ready-3178c6.svg)](https://www.typescriptlang.org/)
+[![license](https://img.shields.io/npm/l/json-to-vue.svg)](./LICENSE)
+
+Generates Vue render trees from a JSON-derived array. The generated output can contain HTML elements, attributes, slots, and components nested to any depth.
 
 Possible use cases:
 
-- To display content fetched from a CMS.
-- To add content stored in `.json` files to a small website.
+- Displaying structured content fetched from a CMS.
+- Rendering content stored in `.json` files on a small website.
 
 ---
 
-The below code examples are all available at [github.com/grimasod/json-to-vue-examples](https://github.com/grimasod/json-to-vue-examples).
+Code examples are available at [github.com/grimasod/json-to-vue-examples](https://github.com/grimasod/json-to-vue-examples) (and TypeScript examples at [github.com/grimasod/json-to-vue-examples-ts](https://github.com/grimasod/json-to-vue-examples-ts)).
 
 ---
 
-**Important: Never include user generated content.**
+**Important: Never include user-generated or untrusted content.**
 
-When using this package (or doing anythings else in Vue.js), always follow the [security guidelines](https://vuejs.org/guide/best-practices/security.html).
+When using this package (or doing anything else in Vue.js), always follow the [Vue security guidelines](https://vuejs.org/guide/best-practices/security.html). Because `attributes` (such as `href`, `on*` handlers, or `innerHTML`) and component names are forwarded directly to Vue's `h()`, only pass trusted data that you control.
 
 > The most straightforward way [to avoid potential malicious code execution] is to make sure the contents of your Vue templates are always trusted and entirely controlled by you.
 
@@ -23,11 +28,15 @@ When using this package (or doing anythings else in Vue.js), always follow the [
 
 ## Installation
 
-`npm install json-to-vue`
+```bash
+pnpm add json-to-vue
+# or
+npm install json-to-vue
+# or
+yarn add json-to-vue
+```
 
-or
-
-`yarn add json-to-vue`
+Requires **Vue `^3.3.0`** (peer dependency) and **Node.js `^20.19.0 || >=22.12.0`**.
 
 ## How to Use
 
@@ -107,7 +116,7 @@ And a very simple example is:
 ]
 ```
 
-Each child will be displayed in an HMTL element, a div by default. So the above example would create 2 divs. To set the element type, just add the `element` property. For example:
+Each child will be displayed in an HTML element, a `div` by default. So the above example would create 2 divs. To set the element type, just add the `element` property. For example:
 
 ```json
 [
@@ -202,7 +211,7 @@ This means we can include images and links.
 
 We can also render components, using the `component` property. In this case, the children are used as component slots.
 
-_Keep in mind that with provided the `<JsonToVue>` component, we can only use components that are globally registered with `app.component()` or by another package or library. For working with locally registered components, see the next section._
+_Keep in mind that with the provided `<JsonToVue>` component, we can only use components that are globally registered with `app.component()` or by another package or library. For working with locally registered components, see the next section._
 
 In the first example below, we use the `router-link` component, which is globally available after installing and configuring [Vue Router](https://router.vuejs.org/).
 
@@ -315,7 +324,7 @@ export default {
   name: "MyCMS",
   props: {
     content: {
-      type: Object,
+      type: Array,
       required: true,
     },
   },
@@ -337,12 +346,13 @@ Usage
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useCms } from '@/composables'
-import MyCMS from '@/components/MyCMS.js'
+  import { ref } from "vue";
+  import { useCms } from "@/composables";
+  import MyCMS from "@/components/MyCMS.js";
 
-const { getContent } = useCms()
-const cmsContent = ref(getContent('local'))
+  const { getContent } = useCms();
+  const cmsContent = ref(getContent("local"));
+</script>
 ```
 
 Alternatively, if you have a lot of components and want to use dynamic imports, that can be done by traversing the JSON content and extracting the component names.
@@ -383,7 +393,7 @@ export default {
   name: "MyCMS",
   props: {
     content: {
-      type: Object,
+      type: Array,
       required: true,
     },
   },
@@ -411,3 +421,68 @@ Usage
   const cmsContent = ref(getContent("dynamic"));
 </script>
 ```
+
+---
+
+## TypeScript
+
+`json-to-vue` ships strict TypeScript definitions for both ESM (`.d.ts`) and CJS (`.d.cts`).
+
+```ts
+import { defineComponent, type PropType } from "vue";
+import { useJsonToVue, type JsonContent } from "json-to-vue";
+import MyLocalFoo from "@/components/MyLocalFoo.vue";
+import MyLocalBar from "@/components/MyLocalBar.vue";
+
+type LocalComponents = {
+  MyLocalFoo: typeof MyLocalFoo;
+  MyLocalBar: typeof MyLocalBar;
+};
+
+const { generate, registerComponents } = useJsonToVue<LocalComponents>();
+
+export default defineComponent({
+  name: "MyCMS",
+  props: {
+    content: {
+      type: Array as PropType<JsonContent<LocalComponents>>,
+      required: true,
+    },
+  },
+  setup(props) {
+    registerComponents({ MyLocalFoo, MyLocalBar });
+    return () => generate(props.content);
+  },
+});
+```
+
+Passing a component map type parameter gives autocomplete on `component` names while still permitting globally registered components like `router-link`. `JsonNode` is a discriminated union enforcing that a single node cannot specify both `element` and `component`.
+
+Exported types: `JsonNode`, `JsonElementNode`, `JsonComponentNode`, `JsonContent`, `JsonElementAttributes`, `ComponentMap`, `ComponentName`, `JsonToVueChildren`, `JsonToVueSlots`, `GenerateJsonToVue`, and `UseJsonToVueReturn`.
+
+---
+
+## Upgrading to v2.0.0
+
+See [CHANGELOG.md](./CHANGELOG.md) for full details. Breaking changes from `1.x`:
+
+1. **Scoped `localComponents` per `useJsonToVue()` instance (SSR-safe):** `registerComponents()` no longer shares a module-level singleton across all instances. Always register local components on the same `useJsonToVue()` instance whose `generate()` function renders them.
+2. **`vue` is now a `peerDependency` (`^3.3.0`)** instead of a direct dependency.
+3. **Minimum Node.js version:** `^20.19.0 || >=22.12.0`.
+
+---
+
+## Development
+
+```bash
+pnpm install
+pnpm dev        # Run the demo app
+pnpm lint       # ESLint (JS, TS, Vue)
+pnpm typecheck  # vue-tsc --noEmit
+pnpm test       # Vitest unit & type tests
+pnpm build      # Library bundle + .d.ts / .d.cts declarations
+```
+
+## License
+
+[MIT](./LICENSE)

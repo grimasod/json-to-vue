@@ -4,15 +4,23 @@
   "files": [
     "dist"
   ],
+  "sideEffects": false,
   "main": "./dist/json-to-vue.umd.cjs",
   "module": "./dist/json-to-vue.js",
+  "types": "./dist/types/main.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/json-to-vue.js",
-      "require": "./dist/json-to-vue.umd.cjs"
+      "import": {
+        "types": "./dist/types/main.d.ts",
+        "default": "./dist/json-to-vue.js"
+      },
+      "require": {
+        "types": "./dist/types/main.d.cts",
+        "default": "./dist/json-to-vue.umd.cjs"
+      }
     }
   },
-  "version": "1.0.2",
+  "version": "2.0.0",
   "description": "Generate Vue from JSON",
   "author": "David Grimason <davidgrimason@gmail.com>",
   "license": "MIT",
@@ -22,19 +30,32 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/gen-dcts.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "prepublishOnly": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "peerDependencies": {
     "vue": "^3.3.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/test-utils": "^2.6.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
+    "happy-dom": "^21.0.4",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
     "vite": "^8.4.5",
-    "vue": "^3.5.48"
-  },
-  "directories": {
-    "lib": "lib"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48",
+    "vue-tsc": "^3.4.4"
   },
   "repository": {
     "type": "git",
@@ -42,7 +63,12 @@
   },
   "keywords": [
     "vue",
-    "json"
+    "vue3",
+    "json",
+    "render-function",
+    "cms",
+    "typescript",
+    "dynamic-components"
   ],
   "bugs": {
     "url": "https://github.com/grimasod/json-to-vue/issues"
