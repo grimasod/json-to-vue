@@ -32,43 +32,39 @@ export function useJsonToVue<
     if (isSlots) {
       const slots = content.reduce<Record<string, unknown[]>>(
         (previousValue, currentValue) => {
-          if (currentValue == null) {
+          if (currentValue == null || typeof currentValue === 'boolean') {
             return previousValue
           }
-          if (
+          const slotName =
             typeof currentValue === 'string' ||
+            typeof currentValue === 'number' ||
             !currentValue.slot ||
             currentValue.slot === 'default'
-          ) {
-            return {
-              ...previousValue,
-              default: [...(previousValue.default ?? []), currentValue]
-            }
-          }
+              ? 'default'
+              : currentValue.slot
           return {
             ...previousValue,
-            [currentValue.slot]: [currentValue]
+            [slotName]: [...(previousValue[slotName] ?? []), currentValue]
           }
         },
-        { default: [] }
+        {}
       )
-      const renderedSlots: JsonToVueSlots = {
-        default: () => generateImpl(slots.default as JsonContent) as JsonToVueChildren
-      }
+      const renderedSlots: JsonToVueSlots = {}
       for (const name in slots) {
-        if (name !== 'default') {
-          const slotContent = slots[name] as JsonContent
-          renderedSlots[name] = () => generateImpl(slotContent) as JsonToVueChildren
-        }
+        const slotContent = slots[name] as JsonContent
+        renderedSlots[name] = () => generateImpl(slotContent) as JsonToVueChildren
       }
       return renderedSlots
     }
     return content.map((item) => {
-      if (item == null) {
+      if (item == null || typeof item === 'boolean') {
         return null
       }
       if (typeof item === 'string') {
         return item
+      }
+      if (typeof item === 'number') {
+        return String(item)
       }
       const resolvedComponent = item.component
         ? localComponents[item.component] || resolveComponent(item.component)
@@ -77,9 +73,10 @@ export function useJsonToVue<
       const hasComponentChildren = Boolean(
         resolvedComponent && typeof resolvedComponent !== 'string'
       )
-      const children = item.children
-        ? generateImpl(item.children, hasComponentChildren)
-        : undefined
+      const children =
+        Array.isArray(item.children) && item.children.length > 0
+          ? generateImpl(item.children, hasComponentChildren)
+          : undefined
       return h(
         target as Component,
         item.attributes || null,

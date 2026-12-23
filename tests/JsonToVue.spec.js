@@ -252,4 +252,90 @@ describe('useJsonToVue', () => {
     expect(secondWrapper.find('.scoped-widget').exists()).toBe(false)
     warnSpy.mockRestore()
   })
+
+  it('omits empty default slot when only named slots or empty children exist', () => {
+    const FallbackCard = defineComponent({
+      name: 'FallbackCard',
+      setup(_, { slots }) {
+        return () =>
+          h('section', [
+            h('main', slots.default ? slots.default() : 'Default fallback'),
+            slots.footer ? h('footer', slots.footer()) : null
+          ])
+      }
+    })
+
+    const { generate, registerComponents } = useJsonToVue()
+    registerComponents({ FallbackCard })
+
+    const namedOnly = mount(defineComponent({
+      setup: () => () =>
+        generate([
+          {
+            component: 'FallbackCard',
+            children: [{ slot: 'footer', element: 'span', children: ['Only footer'] }]
+          }
+        ])
+    }))
+    expect(namedOnly.find('main').text()).toBe('Default fallback')
+    expect(namedOnly.find('footer span').text()).toBe('Only footer')
+
+    const emptyChildren = mount(defineComponent({
+      setup: () => () =>
+        generate([{ component: 'FallbackCard', children: [] }])
+    }))
+    expect(emptyChildren.find('main').text()).toBe('Default fallback')
+  })
+
+  it('appends multiple children sharing the same named slot', () => {
+    const { generate, registerComponents } = useJsonToVue()
+    registerComponents({ TestCard: Card })
+
+    const wrapper = mount(defineComponent({
+      setup: () => () =>
+        generate([
+          {
+            component: 'TestCard',
+            children: [
+              { slot: 'footer', element: 'span', children: ['First'] },
+              { slot: 'footer', element: 'span', children: ['Second'] }
+            ]
+          }
+        ])
+    }))
+
+    const footerSpans = wrapper.findAll('footer span')
+    expect(footerSpans).toHaveLength(2)
+    expect(footerSpans[0].text()).toBe('First')
+    expect(footerSpans[1].text()).toBe('Second')
+  })
+
+  it('renders numbers as text and skips booleans instead of rendering empty divs', () => {
+    const { generate, registerComponents } = useJsonToVue()
+    registerComponents({ TestCard: Card })
+
+    const wrapper = mount(defineComponent({
+      setup: () => () =>
+        generate([
+          {
+            element: 'p',
+            children: [0, false, ' / ', 42, true]
+          },
+          {
+            component: 'TestCard',
+            children: [false, 7, true]
+          },
+          {
+            element: 'img',
+            attributes: { src: 'https://example.com/a.png', alt: 'test' },
+            children: []
+          }
+        ])
+    }))
+
+    expect(wrapper.find('p').text()).toBe('0 / 42')
+    expect(wrapper.find('main').text()).toBe('7')
+    expect(wrapper.findAll('div')).toHaveLength(0)
+    expect(wrapper.find('img').exists()).toBe(true)
+  })
 })
