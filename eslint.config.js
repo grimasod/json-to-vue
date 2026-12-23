@@ -5,7 +5,7 @@ import globals from 'globals'
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**']
+    ignores: ['dist/**', 'dist-demo/**', 'node_modules/**']
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

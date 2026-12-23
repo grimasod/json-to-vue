@@ -46,28 +46,99 @@
         :content="localContent"
       />
       <DemoAsyncCms
-        v-else
+        v-else-if="activeTab === 'async'"
         :content="asyncContent"
       />
+      <div
+        v-else
+        class="playground"
+      >
+        <label
+          for="json-input"
+          class="playground-label"
+        >
+          Edit JSON array (renders live below):
+        </label>
+        <textarea
+          id="json-input"
+          v-model="playgroundJson"
+          class="playground-input"
+          rows="10"
+          spellcheck="false"
+        />
+        <p
+          v-if="playgroundError"
+          class="playground-error"
+        >
+          {{ playgroundError }}
+        </p>
+        <div
+          v-else
+          class="playground-output"
+        >
+          <JsonToVue :content="playgroundContent" />
+        </div>
+      </div>
     </section>
   </main>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { JsonToVue, type JsonContent } from '../lib/main.js'
 import DemoLocalCms, { type LocalComponents } from './components/DemoLocalCms.js'
 import DemoAsyncCms from './components/DemoAsyncCms.js'
 
-type TabId = 'basic' | 'local' | 'async'
+type TabId = 'basic' | 'local' | 'async' | 'playground'
 
 const tabs: ReadonlyArray<{ id: TabId; label: string }> = [
   { id: 'basic', label: 'Basic (<JsonToVue>)' },
   { id: 'local', label: 'Typed Local Composable' },
-  { id: 'async', label: 'Async Dynamic Imports' }
+  { id: 'async', label: 'Async Dynamic Imports' },
+  { id: 'playground', label: 'Playground' }
 ]
 
 const activeTab = ref<TabId>('basic')
+
+const playgroundJson = ref(JSON.stringify([
+  {
+    element: 'h3',
+    children: ['Live JSON Playground']
+  },
+  {
+    element: 'p',
+    children: [
+      'Edit this JSON to render ',
+      { element: 'strong', children: ['any HTML tree'] },
+      ' live in your browser.'
+    ]
+  },
+  {
+    element: 'ul',
+    children: [
+      { element: 'li', children: ['Item ', 1] },
+      { element: 'li', children: ['Item ', 2] }
+    ]
+  }
+], null, 2))
+
+const parsedPlayground = computed<{ content: JsonContent; error: string | null }>(() => {
+  try {
+    const value: unknown = JSON.parse(playgroundJson.value)
+    if (!Array.isArray(value)) {
+      return { content: [], error: 'Top-level JSON value must be an array.' }
+    }
+    return { content: value as JsonContent, error: null }
+  } catch (err) {
+    return {
+      content: [],
+      error: err instanceof Error ? err.message : 'Invalid JSON.'
+    }
+  }
+})
+
+const playgroundContent = computed(() => parsedPlayground.value.content)
+const playgroundError = computed(() => parsedPlayground.value.error)
 
 const basicContent: JsonContent = [
   {
@@ -212,5 +283,46 @@ const asyncContent: JsonContent = [
   border: 1px solid #d0d7de;
   border-radius: 8px;
   background: #fafbfc;
+}
+
+.playground {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.playground-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.playground-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1f2328;
+  resize: vertical;
+}
+
+.playground-error {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: #ffebe9;
+  color: #cf222e;
+  font-size: 0.875rem;
+}
+
+.playground-output {
+  padding: 0.9rem 1rem;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #ffffff;
 }
 </style>
