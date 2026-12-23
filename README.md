@@ -95,7 +95,7 @@ The `content` attribute must be in the following format:
 - The top level and every `children` property must be an array.
 - Each item of the array must contain either:
   - A text string (and nothing else) or
-  - An object which is used to define an HTML element
+  - An object which is used to define an HTML element or component
 
 An absolute minimal example is:
 
@@ -188,6 +188,7 @@ This means we can include images and links.
     "element": "img",
     "attributes": {
       "src": "https://picsum.photos/200/300",
+      "alt": "Random placeholder image from Lorem Picsum",
       "class": "border border-3 border-red-200 hover:border-red-600"
     }
   },
@@ -301,11 +302,11 @@ We can also use other components in the slots. Meaning we can nest components to
 
 ### 2. Advanced - Using the composable and writing your own component
 
-With this technique you need to make your own render function component. This lets you to import the specific components to be used.
+With this technique you need to make your own render function component. This lets you import the specific components to be used.
 
 Our component needs to do two things in the `setup()` hook.
 
-First, any imported components must be registered with JsonToVue using `registerComponents` .
+First, any imported components must be registered with JsonToVue using `registerComponents`.
 
 Then `setup()` returns the `generate()` function, as described in the [Declaring Render Functions](https://vuejs.org/guide/extras/render-function.html#declaring-render-functions) documentation.
 
@@ -318,8 +319,6 @@ import { useJsonToVue } from "json-to-vue";
 import MyLocalFoo from "@/components/MyLocalFoo.vue";
 import MyLocalBar from "@/components/MyLocalBar.vue";
 
-const { generate, registerComponents } = useJsonToVue();
-
 export default {
   name: "MyCMS",
   props: {
@@ -329,6 +328,7 @@ export default {
     },
   },
   setup(props) {
+    const { generate, registerComponents } = useJsonToVue();
     registerComponents({
       MyLocalFoo,
       MyLocalBar,
@@ -363,34 +363,34 @@ In this example, we use [`defineAsyncComponent`](https://vuejs.org/api/general.h
 
 In this case, we only dynamically import components that are in a `library` subdirectory of the components folder that this file is located in.
 
-MyCMSDynamicImports.js
+MyCMSDynamic.js
 
 ```javascript
 import { defineAsyncComponent } from "vue";
 import { useJsonToVue } from "json-to-vue";
 
-const { generate, registerComponents } = useJsonToVue();
-
-const asyncComponents = {};
-
-const getAsyncComponents = (content) => {
+const getAsyncComponents = (content, asyncComponents = {}) => {
   if (!Array.isArray(content)) {
-    return null;
+    return asyncComponents;
   }
   for (const item of content) {
+    if (!item || typeof item !== "object") {
+      continue;
+    }
     if (item.component && !(item.component in asyncComponents)) {
       asyncComponents[item.component] = defineAsyncComponent(() =>
         import(`./library/${item.component}.vue`)
       );
     }
     if (item.children) {
-      getAsyncComponents(item.children);
+      getAsyncComponents(item.children, asyncComponents);
     }
   }
+  return asyncComponents;
 };
 
 export default {
-  name: "MyCMS",
+  name: "MyCMSDynamic",
   props: {
     content: {
       type: Array,
@@ -398,7 +398,8 @@ export default {
     },
   },
   setup(props) {
-    getAsyncComponents(props.content);
+    const { generate, registerComponents } = useJsonToVue();
+    const asyncComponents = getAsyncComponents(props.content);
     registerComponents(asyncComponents);
     return () => generate(props.content);
   },
@@ -439,8 +440,6 @@ type LocalComponents = {
   MyLocalBar: typeof MyLocalBar;
 };
 
-const { generate, registerComponents } = useJsonToVue<LocalComponents>();
-
 export default defineComponent({
   name: "MyCMS",
   props: {
@@ -450,6 +449,7 @@ export default defineComponent({
     },
   },
   setup(props) {
+    const { generate, registerComponents } = useJsonToVue<LocalComponents>();
     registerComponents({ MyLocalFoo, MyLocalBar });
     return () => generate(props.content);
   },
@@ -464,7 +464,7 @@ Exported types: `JsonNode`, `JsonElementNode`, `JsonComponentNode`, `JsonContent
 
 ## Upgrading to v2.0.0
 
-See [CHANGELOG.md](./CHANGELOG.md) for full details. Breaking changes from `1.x`:
+See [CHANGELOG.md](https://github.com/grimasod/json-to-vue/blob/main/CHANGELOG.md) for full details. Breaking changes from `1.x`:
 
 1. **Scoped `localComponents` per `useJsonToVue()` instance (SSR-safe):** `registerComponents()` no longer shares a module-level singleton across all instances. Always register local components on the same `useJsonToVue()` instance whose `generate()` function renders them.
 2. **`vue` is now a `peerDependency` (`^3.3.0`)** instead of a direct dependency.
