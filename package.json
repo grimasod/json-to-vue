@@ -31,6 +31,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && tsc -p tsconfig.build.json && node scripts/gen-dcts.mjs",
+    "build:demo": "vite build --config vite.demo.config.js",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
