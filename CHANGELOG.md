@@ -5,7 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0] - Unreleased
+## [2.0.1] - 2026-12-23
+
+### Fixed
+- Omit empty `default` slot when a component only receives named slots or `children: []`, preserving Vue fallback slot content and `v-if="$slots.default"` checks.
+- Skip boolean entries and render numeric entries (`0`, `42`, etc.) as text nodes instead of empty `<div></div>` elements (at top level and inside slots).
+- Avoid passing empty `[]` children to void HTML elements (e.g., `<img>`, `<br>`).
+- Append multiple siblings targeting the same named slot instead of overwriting earlier ones.
+- README fixes: SSR-safe `useJsonToVue()` placement inside `setup()`, dynamic import naming/null guard, and GitHub `CHANGELOG.md` link for npmjs.com.
+
+## [2.0.0] - 2026-12-22
 
 ### Breaking Changes
 - **Scoped `localComponents` per `useJsonToVue()` instance:** `registerComponents()` no longer mutates a module-level singleton shared across all instances, preventing cross-instance leakage and making the composable SSR-safe. Register local components on the same `useJsonToVue()` instance whose `generate()` function you call.

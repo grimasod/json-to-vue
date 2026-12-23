@@ -36,8 +36,8 @@ export type JsonContent<TComponents extends ComponentMap = ComponentMap> =
 export type JsonToVueChildren = Array<VNode | string | null> | null
 
 export interface JsonToVueSlots {
-  default: () => JsonToVueChildren
-  [name: string]: () => JsonToVueChildren
+  default?: () => JsonToVueChildren
+  [name: string]: (() => JsonToVueChildren) | undefined
 }
 
 export interface GenerateJsonToVue<TComponents extends ComponentMap = ComponentMap> {
