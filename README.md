@@ -16,16 +16,6 @@ Possible use cases:
 
 Code examples are available at [github.com/grimasod/json-to-vue-examples](https://github.com/grimasod/json-to-vue-examples) (and TypeScript examples at [github.com/grimasod/json-to-vue-examples-ts](https://github.com/grimasod/json-to-vue-examples-ts)).
 
----
-
-**Important: Never include user-generated or untrusted content.**
-
-When using this package (or doing anything else in Vue.js), always follow the [Vue security guidelines](https://vuejs.org/guide/best-practices/security.html). Because `attributes` (such as `href`, `on*` handlers, or `innerHTML`) and component names are forwarded directly to Vue's `h()`, only pass trusted data that you control.
-
-> The most straightforward way [to avoid potential malicious code execution] is to make sure the contents of your Vue templates are always trusted and entirely controlled by you.
-
----
-
 ## Installation
 
 ```bash
@@ -471,6 +461,10 @@ See [CHANGELOG.md](https://github.com/grimasod/json-to-vue/blob/main/CHANGELOG.m
 3. **Minimum Node.js version:** `^20.19.0 || >=22.12.0`.
 
 ---
+
+## Security
+
+Because `attributes` (such as `href`, `on*` handlers, or `innerHTML`) and `component` names are passed directly to Vue's `h()`, only pass trusted data that you control and avoid rendering raw user-generated content. See the [Vue security guidelines](https://vuejs.org/guide/best-practices/security.html) for general best practices.
 
 ## Development
 
