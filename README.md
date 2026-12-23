@@ -14,7 +14,7 @@ Possible use cases:
 
 ---
 
-Code examples are available at [github.com/grimasod/json-to-vue-examples](https://github.com/grimasod/json-to-vue-examples) (and TypeScript examples at [github.com/grimasod/json-to-vue-examples-ts](https://github.com/grimasod/json-to-vue-examples-ts)).
+Runnable TypeScript examples live right in this repo under [`src/`](https://github.com/grimasod/json-to-vue/tree/main/src) (`pnpm dev`) — covering `<JsonToVue>`, typed local `useJsonToVue<TComponents>()`, named/fallback slots, and `defineAsyncComponent`.
 
 ## Installation
 
